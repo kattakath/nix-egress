@@ -13,6 +13,13 @@ cannot learn from the code. README.md says what the repository is.
   `repoKit` options in flake.nix. Edit the options, never those files.
 - `nix fmt`: format.
 
+## The egress rule
+
+Working on the roster, the launcher or the lease follows kattakath/nix-config's
+`.claude/rules/wg-egress.md` (names are roles, never places; agents never decrypt or render a
+`wg-*.age`; secret bytes move file to file; budgets change only with a dated source). That
+file is the one copy; this repository adds nothing to it.
+
 ## Conventions
 
 - `.claude/rules/` files carry only this repository's delta plus a pointer to the global rule
