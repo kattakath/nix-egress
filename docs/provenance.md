@@ -4,11 +4,11 @@ This repository is the `wg-egress` capsule of
 [kattakath/nix-config](https://github.com/kattakath/nix-config), lifted out as a flake on
 2026-12-31 (the lego-flakes Phase 1 plan, Task 7). Born in-tree there on 2026-12-10.
 
-| Here | Was, in nix-config |
+| Here | Was, in the capsule's directory |
 |---|---|
-| `modules/darwin/server.nix` | `modules/features/wg-egress/module.nix` |
-| `adapters/`, `lib/`, `packages/`, `checks/` | the same directories under `modules/features/wg-egress/` |
-| `flake.nix` `checks` | `modules/features/wg-egress/flake-module.nix` |
+| `modules/darwin/server.nix` | `module.nix` |
+| `adapters/`, `lib/`, `packages/`, `checks/` | the same directories |
+| `flake.nix` `checks` | `flake-module.nix` |
 
 What changed in the lift:
 
