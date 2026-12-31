@@ -3,10 +3,9 @@
 # starts from one valid base roster, breaks one thing, and must fail with ITS assertion
 # (or with a type error, for the cases the option types reject).
 #
-# `darwinStubs` is the option half of the capsule boundary (ADR-002 §2), as in tart-vms'
-# checks: an evalModules against a stub of the nix-darwin, agenix and home-manager surface
-# the module writes to, so it cannot pass by leaning on something it did not name.
-# `/Users/tester` is the fixture home, exempted in ast-grep/rules/nix-hardcoded-home-path.yml.
+# `darwinStubs` is an evalModules against a stub of the nix-darwin, agenix and home-manager
+# surface the module writes to, so it cannot pass by leaning on something it did not name.
+# `/Users/tester` is the fixture home (a placeholder, not a real user).
 {
   lib,
   pkgs,
