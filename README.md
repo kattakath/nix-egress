@@ -109,6 +109,26 @@ listener, runs the command, then stops wireproxy and holds the slot for `cooldow
 
 Every verb: its `usage` in `packages/wg-lease.nix`.
 
+## The mail-cloak plugin
+
+`plugins/mail-cloak/` is a Claude Code plugin that sends plain-text email through a `mail` lane's
+SOCKS5 listener, with a human approving every send (its README). This repository is its
+marketplace, `nix-egress`:
+
+```nix
+# home-manager: the switch only; registering the marketplace is the consumer's own glue
+imports = [ inputs.nix-egress.homeModules.client ];
+services.egress.client.enable = true;
+# the marketplace tree (.claude-plugin/marketplace.json + plugins/), a /nix/store path
+inputs.nix-egress.packages.${system}.marketplace
+```
+
+Outside Nix: `/plugin marketplace add kattakath/nix-egress`, then
+`/plugin install mail-cloak@nix-egress`.
+
+The plugin **never starts a proxy**. A closed SOCKS port refuses and names the lane's owner: the
+launchd agent in `MAIL_CLOAK_PROXY_AGENT`, or `wg-lease run mail -- <command>`.
+
 ## Checks
 
 `nix flake check` runs all of these, on aarch64-darwin, aarch64-linux and x86_64-linux:
@@ -123,5 +143,13 @@ Every verb: its `usage` in `packages/wg-lease.nix`.
 | `wg-egress-confinement-match` | a `netns` requirement fails on darwin |
 | `wg-egress-launcher` | a sandbox run, with keys made at build time |
 | `wg-egress-lease` | the lease against a real wireproxy: N+1 → 75, pair lock, SIGKILL matrix, detached cool-down |
+| `egress-client-off-switch` | `homeModules.client` evaluated alone, off and on: it defines nothing but its switch |
+| `mail-cloak-guard-cases` | every send and raw SMTP bypass asks; reading the same words stays quiet |
+| `mail-cloak-egress-cases` | the exit comparison, and that a closed port refuses and never spawns a proxy |
+| `mail-cloak-send-cases` | send.sh against stub msmtp and curl: nothing is sent |
+| `mail-cloak-inbox-cases` | inbox.sh's read-only IMAP config |
+| `mail-cloak-himalaya-wire-cases` | the real himalaya on loopback: a read fetches `BODY.PEEK[]` and sends no `STORE` |
+
+CI also runs `claude plugin validate` on the marketplace (the `plugin-validate` job).
 
 Where this came from: [`docs/provenance.md`](docs/provenance.md).

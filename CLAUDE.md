@@ -12,6 +12,9 @@ cannot learn from the code. README.md says what the repository is.
   .devcontainer/devcontainer.json, .github/dependabot.yml and .claude/settings.json from the
   `repoKit` options in flake.nix. Edit the options, never those files.
 - `nix fmt`: format.
+- `claude plugin validate .`: the marketplace and plugin manifests (CI's `plugin-validate`
+  job runs it at the CLI version pinned in `.github/claude-cli-version`). A plugin change
+  bumps its `version` in `plugins/<p>/.claude-plugin/plugin.json`.
 
 ## The egress rule
 

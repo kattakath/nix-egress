@@ -21,6 +21,8 @@
         # changes the consumer's system derivation (measured in nix-config). It uses the
         # consumer's pkgs; this flake's nixpkgs only builds the checks.
         flake.darwinModules.server = ./modules/darwin/server.nix;
+        # The client role (home-manager): the services.egress.client.enable switch only.
+        flake.homeModules.client = ./modules/home/client.nix;
 
         repoKit = {
           name = "nix-egress";
@@ -49,6 +51,23 @@
         perSystem =
           { pkgs, ... }:
           let
+            # The marketplace tree: .claude-plugin/marketplace.json plus plugins/. A consumer
+            # registers this store path as a marketplace source.
+            marketplaceSrc = lib.fileset.toSource {
+              root = ./.;
+              fileset = lib.fileset.unions [
+                ./.claude-plugin
+                ./plugins
+              ];
+            };
+            mailCloakCases = import ./checks/mail-cloak-cases.nix {
+              inherit pkgs;
+              plugin = ./plugins/mail-cloak;
+            };
+            clientEval = import ./checks/client-evaluations.nix {
+              inherit lib pkgs;
+              module = ./modules/home/client.nix;
+            };
             evalChecks = import ./checks/module-evaluations.nix {
               inherit lib pkgs;
               module = ./modules/darwin/server.nix;
@@ -80,7 +99,17 @@
               requiredBins = [ "git" ];
             };
 
+            packages.marketplace = pkgs.runCommandLocal "nix-egress-marketplace" { } ''
+              cp -R ${marketplaceSrc} "$out"
+            '';
+
             checks = {
+              mail-cloak-guard-cases = mailCloakCases.guard;
+              mail-cloak-egress-cases = mailCloakCases.egress;
+              mail-cloak-send-cases = mailCloakCases.send;
+              mail-cloak-inbox-cases = mailCloakCases.inbox;
+              mail-cloak-himalaya-wire-cases = mailCloakCases.himalaya-wire;
+              egress-client-off-switch = clientEval.offSwitch;
               wg-egress-module = evalChecks.module;
               wg-egress-inert = evalChecks.inert;
               wg-egress-off-switch = evalChecks.offSwitch;
